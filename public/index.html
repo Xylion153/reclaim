@@ -250,12 +250,17 @@ footer{border-top:1px solid var(--line);margin-top:24px}
 .photo{width:100%;height:100%;object-fit:cover;display:block}
 .pic{position:relative;display:block;width:64px;height:52px}
 .pic svg.ico{display:block}
-.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px;mix-blend-mode:multiply;filter:saturate(.9)}
+.pic.ok{background:#f1e8da;border-radius:12px}
 .pic.ok{width:76px;height:64px}
 .pic.ok svg{visibility:hidden}
 @media(min-width:1181px){.cat .pic.ok{width:100%;height:130px;margin-bottom:6px}.cat:has(.pic.ok) .chev{display:none}}
 @media(max-width:1180px){.cat{grid-template-columns:auto minmax(0,1fr) 16px}}
-.still img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.collage{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"a b" "a c" "d c";gap:12px;padding:14px;background:linear-gradient(160deg,#f7f0e6,#eadfcf);opacity:0;transition:opacity .4s}
+.collage.ok{opacity:1}
+.collage figure{margin:0;border-radius:18px;overflow:hidden;background:#f1e8da;box-shadow:inset 0 -18px 30px -18px rgb(120 90 50/.25)}
+.collage figure:nth-child(1){grid-area:a}.collage figure:nth-child(2){grid-area:b}.collage figure:nth-child(3){grid-area:c}.collage figure:nth-child(4){grid-area:d}
+.collage img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;filter:saturate(.9) contrast(1.03)}
 .credits{font-size:13px;color:var(--soft)}.credits a{color:inherit}
 </style>
 </head>
@@ -583,13 +588,19 @@ accessories:'<rect x="14" y="16" width="36" height="30" rx="12" fill="#fff" stro
 // Photos from Unsplash. If a photo can't load (e.g. in the Claude preview), the drawing shows instead.
 const IMG=(id,w)=>`https://images.unsplash.com/${id}?ixlib=rb-4.1.0&auto=format&fit=crop&crop=entropy&q=80&w=${w}`;
 const PHOTOS={
-hero:{src:IMG('photo-1788458300589-4c15e49a5b0e',1400),by:'Lucien Watterlot',u:'clipz_it'},
-electronics:{src:IMG('photo-1528254609158-ae7dfaa48ab3',600),by:'Ron McClenny',u:'ronmcclenny'},
-gaming:{src:IMG('photo-1603565913235-382c62d3b2ee',600),by:'Oli Woodman',u:'braintax'},
-collectibles:{src:IMG('photo-1607310073276-9f48dec47340',600),by:'Mick Haupt',u:'rocinante_11'},
-cameras:{src:IMG('photo-1536632087471-3cf3f2986328',600),by:'Maddy',u:'maddyjaya'},
-accessories:{src:IMG('photo-1618366712010-f4ae9c647dcb',600),by:'Luke Peterson',u:'ldpeterson11'}
+electronics:{src:IMG('photo-1597673030062-0a0f1a801a31',700),by:'Devin Pickell',u:'nextiva'},
+gaming:{src:IMG('photo-1602323460291-dc135142a11e',700),by:'Ammar ABU-ZAiD',u:'ammarabuzaid'},
+collectibles:{src:IMG('photo-1647893977173-59619da505d9',700),by:'Giorgio Trovato',u:'giorgiotrovato'},
+cameras:{src:IMG('photo-1536632087471-3cf3f2986328',700),by:'Maddy',u:'maddyjaya'},
+accessories:{src:IMG('photo-1618366712010-f4ae9c647dcb',700),by:'Luke Peterson',u:'ldpeterson11'}
 };
+// Hero display: four products on the beige backdrop (phone, camera, headphones, watch)
+const HERO=[
+{src:IMG('photo-1528254609158-ae7dfaa48ab3',700),by:'Ron McClenny',u:'ronmcclenny',alt:'Smartphone'},
+{src:IMG('photo-1616088886430-ccd86fef0713',700),by:'Graham Mansfield',u:'grahammansfield1',alt:'Camera'},
+{src:IMG('photo-1641048930621-ab5d225ae5b0',700),by:'Cosmin Ursea',u:'cosminursea',alt:'Headphones'},
+{src:IMG('photo-1585595666499-400018927746',700),by:'Leonardo Toledo',u:'lt_photostudio',alt:'Smartwatch'}
+];
 const UTM='?utm_source=reclaim&utm_medium=referral';
 const C=[
 {k:'electronics',n:'Electronics',d:'Phones, laptops, tablets, and more',items:[['iPhone 15 Pro (128GB)',480],['iPhone 14 (128GB)',300],['Samsung Galaxy S24',340],['Google Pixel 8',260],['MacBook Air M2',560],['iPad (10th gen)',210]]},
@@ -603,12 +614,13 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Math.round(n).toLocaleString('en-US');
 const pic=k=>`<span class="pic"><svg class="ico" viewBox="0 0 64 52">${ico[k]}</svg>${PHOTOS[k]?`<img src="${esc(PHOTOS[k].src)}" alt="" loading="lazy">`:''}</span>`;
-const wire=root=>root.querySelectorAll('.pic img,.still img').forEach(img=>{const ok=()=>img.parentNode.classList.add('ok');const bad=()=>img.remove();if(img.complete){img.naturalWidth?ok():bad()}else{img.addEventListener('load',ok);img.addEventListener('error',bad)}});
-if(PHOTOS.hero){const st=document.querySelector('.still');st.insertAdjacentHTML('beforeend',`<img class="photo" src="${esc(PHOTOS.hero.src)}" alt="Headphones, smartwatch and keyboard on a desk">`)}
+const wire=root=>root.querySelectorAll('.pic img').forEach(img=>{const ok=()=>img.parentNode.classList.add('ok');const bad=()=>img.remove();if(img.complete){img.naturalWidth?ok():bad()}else{img.addEventListener('load',ok);img.addEventListener('error',bad)}});
+{const st=document.querySelector('.still');const col=document.createElement('div');col.className='collage';col.innerHTML=HERO.map(h=>`<figure><img src="${esc(h.src)}" alt="${esc(h.alt)}"></figure>`).join('');st.appendChild(col);
+let left=HERO.length;col.querySelectorAll('img').forEach(img=>{const ok=()=>col.classList.add('ok');const bad=()=>{if(--left===0)col.remove()};if(img.complete){img.naturalWidth?ok():bad()}else{img.addEventListener('load',ok);img.addEventListener('error',bad)}})}
 
 $('#cats').innerHTML=C.map(c=>`<a class="cat" href="#sell-${c.k}">${pic(c.k)}<span><b>${c.n}</b><small>${c.d}</small></span><svg class="chev"><use href="#chev"/></svg></a>`).join('');
 wire(document);
-const seen=new Set();document.getElementById('credits').innerHTML='Photos on Unsplash by '+Object.values(PHOTOS).filter(p=>!seen.has(p.u)&&seen.add(p.u)).map(p=>`<a href="https://unsplash.com/@${esc(p.u)}${UTM}">${esc(p.by)}</a>`).join(', ')+'.';
+const seen=new Set();document.getElementById('credits').innerHTML='Photos on Unsplash by '+[...Object.values(PHOTOS),...HERO].filter(p=>!seen.has(p.u)&&seen.add(p.u)).map(p=>`<a href="https://unsplash.com/@${esc(p.u)}${UTM}">${esc(p.by)}</a>`).join(', ')+'.';
 
 // what we buy
 const tabs=$('#tabs'),rows=$('#rows');
